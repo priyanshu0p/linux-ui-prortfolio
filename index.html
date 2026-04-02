@@ -1,0 +1,877 @@
+Portfolio · HTML
+Copy
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>~/.config/portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Iosevka:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --base: #181825;
+    --mantle: #11111b;
+    --surface0: #313244;
+    --surface1: #45475a;
+    --surface2: #585b70;
+    --overlay0: #6c7086;
+    --overlay1: #7f849c;
+    --overlay2: #9399b2;
+    --text: #cdd6f4;
+    --subtext0: #a6adc8;
+    --subtext1: #bac2de;
+    --lavender: #b4befe;
+    --blue: #89b4fa;
+    --sapphire: #74c7ec;
+    --sky: #89dceb;
+    --teal: #94e2d5;
+    --green: #a6e3a1;
+    --yellow: #f9e2af;
+    --peach: #fab387;
+    --maroon: #eba0ac;
+    --red: #f38ba8;
+    --mauve: #cba6f7;
+    --pink: #f5c2e7;
+    --flamingo: #f2cdcd;
+    --rosewater: #f5e0dc;
+    --radius: 10px;
+    --bar-h: 38px;
+    --font: 'JetBrains Mono', monospace;
+  }
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  body {
+    font-family: var(--font);
+    background: var(--mantle);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-size: 13px;
+  }
+ 
+  /* Wallpaper background */
+  .wallpaper {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(137,180,250,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 20%, rgba(203,166,247,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(148,226,213,0.03) 0%, transparent 70%),
+      var(--mantle);
+    z-index: 0;
+  }
+ 
+  /* Dot grid texture */
+  .wallpaper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(205,214,244,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+ 
+  /* TOP BAR — waybar style */
+  .bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--bar-h);
+    background: rgba(24,24,37,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(69,71,90,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 1000;
+    gap: 12px;
+  }
+ 
+  .bar-left { display: flex; align-items: center; gap: 8px; }
+  .bar-center { display: flex; align-items: center; gap: 6px; }
+  .bar-right { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--subtext0); }
+ 
+  /* Workspaces */
+  .workspaces { display: flex; gap: 5px; }
+  .ws {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    color: var(--overlay0);
+  }
+  .ws.active { background: var(--surface0); border-color: var(--blue); color: var(--blue); }
+  .ws:hover { background: var(--surface0); color: var(--subtext1); }
+ 
+  /* App launcher pill */
+  .launcher {
+    background: var(--surface0);
+    border: 1px solid var(--surface1);
+    border-radius: 16px;
+    padding: 3px 12px;
+    font-size: 11px;
+    color: var(--mauve);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .launcher:hover { border-color: var(--mauve); }
+ 
+  /* Window title in bar */
+  .win-title { color: var(--subtext0); font-size: 11px; }
+  .win-title span { color: var(--blue); }
+ 
+  /* Clock & sys */
+  .bar-clock { color: var(--text); font-weight: 600; font-size: 12px; }
+  .bar-pill {
+    background: var(--surface0);
+    border-radius: 12px;
+    padding: 2px 9px;
+    font-size: 11px;
+    color: var(--subtext0);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .bar-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot-green { background: var(--green); }
+  .dot-blue { background: var(--blue); }
+  .dot-yellow { background: var(--yellow); }
+ 
+  /* MAIN LAYOUT */
+  .desktop {
+    position: relative;
+    z-index: 1;
+    padding: calc(var(--bar-h) + 14px) 14px 14px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+ 
+  /* WINDOW base */
+  .window {
+    background: rgba(30,30,46,0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(69,71,90,0.6);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeIn 0.4s ease both;
+    transition: border-color 0.2s;
+  }
+  .window:hover { border-color: rgba(137,180,250,0.3); }
+  .window.focused { border-color: rgba(137,180,250,0.5); box-shadow: 0 0 0 1px rgba(137,180,250,0.15); }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.99); }
+    to   { opacity: 1; transform: none; }
+  }
+ 
+  /* Window title bar */
+  .win-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 7px;
+    background: rgba(24,24,37,0.6);
+    border-bottom: 1px solid rgba(69,71,90,0.4);
+    user-select: none;
+  }
+  .win-dots { display: flex; gap: 5px; }
+  .win-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    transition: filter 0.15s;
+  }
+  .win-dot:hover { filter: brightness(1.3); }
+  .dot-red { background: #f38ba8; }
+  .dot-yellow { background: #f9e2af; }
+  .dot-green { background: #a6e3a1; }
+  .win-label {
+    font-size: 11px;
+    color: var(--overlay1);
+    margin-left: 4px;
+    letter-spacing: 0.02em;
+  }
+  .win-label .accent { color: var(--blue); }
+ 
+  /* Window body */
+  .win-body { padding: 16px; }
+  .win-body.terminal-pad { padding: 14px 16px; }
+ 
+  /* ─── NEOFETCH window ─── */
+  .win-neofetch { grid-column: 1; grid-row: 1 / 3; animation-delay: 0s; }
+  .neofetch {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .nf-art {
+    color: var(--blue);
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: pre;
+    letter-spacing: 0;
+  }
+  .nf-info { padding-top: 2px; }
+  .nf-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 3px;
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .nf-key { color: var(--blue); font-weight: 600; min-width: 90px; }
+  .nf-val { color: var(--text); }
+  .nf-sep { color: var(--surface1); }
+  .nf-colors {
+    display: flex;
+    gap: 3px;
+    margin-top: 10px;
+  }
+  .nf-color-swatch {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+  }
+ 
+  /* ─── ABOUT / HERO window ─── */
+  .win-about { grid-column: 2 / 4; grid-row: 1; animation-delay: 0.06s; }
+  .about-inner { padding: 20px 20px 18px; }
+  .about-prompt {
+    color: var(--green);
+    font-size: 12px;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+  .about-prompt span { color: var(--blue); }
+  .about-name {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+  .about-name .hi { color: var(--mauve); font-size: 16px; font-weight: 400; display: block; margin-bottom: 2px; }
+  .about-name .role { font-size: 14px; font-weight: 400; color: var(--blue); display: block; margin-top: 6px; }
+  .about-desc {
+    color: var(--subtext0);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 14px;
+    max-width: 480px;
+  }
+  .about-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 16px;
+  }
+  .tag {
+    background: var(--surface0);
+    border: 1px solid var(--surface1);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    color: var(--subtext0);
+    transition: all 0.15s;
+  }
+  .tag:hover { border-color: var(--blue); color: var(--blue); }
+  .tag.active { background: rgba(137,180,250,0.1); border-color: var(--blue); color: var(--blue); }
+ 
+  /* ─── SKILLS / BTOP-style window ─── */
+  .win-skills { grid-column: 2 / 4; grid-row: 2; animation-delay: 0.1s; }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+  }
+  .skill-group-label {
+    font-size: 10px;
+    color: var(--mauve);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .skill-item {
+    margin-bottom: 7px;
+  }
+  .skill-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+  .skill-name { color: var(--text); }
+  .skill-pct { color: var(--subtext1); }
+  .skill-bar-bg {
+    height: 4px;
+    background: var(--surface0);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    animation: grow 1s ease both;
+  }
+  @keyframes grow { from { width: 0 !important; } }
+ 
+  /* ─── PROJECTS terminal window ─── */
+  .win-projects { grid-column: 1; grid-row: 3; animation-delay: 0.14s; }
+  .win-projects2 { grid-column: 2; grid-row: 3; animation-delay: 0.18s; }
+  .win-contact { grid-column: 3; grid-row: 3; animation-delay: 0.22s; }
+ 
+  /* Project card (terminal ls style) */
+  .proj-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(69,71,90,0.35);
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: 4px;
+    padding-left: 6px;
+    margin: 0 -6px;
+  }
+  .proj-entry:last-child { border-bottom: none; }
+  .proj-entry:hover { background: rgba(49,50,68,0.4); }
+  .proj-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .proj-name { color: var(--blue); font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+  .proj-desc { color: var(--subtext0); font-size: 11px; line-height: 1.5; }
+  .proj-tech {
+    display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap;
+  }
+  .proj-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: var(--font);
+  }
+  .t-rust { background: rgba(250,179,135,0.12); color: var(--peach); }
+  .t-ts { background: rgba(137,180,250,0.12); color: var(--blue); }
+  .t-py { background: rgba(166,227,161,0.12); color: var(--green); }
+  .t-go { background: rgba(148,226,213,0.12); color: var(--teal); }
+  .t-nix { background: rgba(180,190,254,0.12); color: var(--lavender); }
+  .t-lua { background: rgba(203,166,247,0.12); color: var(--mauve); }
+ 
+  /* Terminal prompt line */
+  .prompt-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .p-user { color: var(--green); font-weight: 600; }
+  .p-at { color: var(--overlay1); }
+  .p-host { color: var(--blue); font-weight: 600; }
+  .p-path { color: var(--mauve); }
+  .p-git { color: var(--yellow); font-size: 11px; }
+  .p-arrow { color: var(--green); }
+ 
+  /* Contact links */
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(69,71,90,0.3);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    border-radius: 4px;
+    padding-left: 6px;
+    margin: 0 -6px;
+  }
+  .contact-link:last-child { border-bottom: none; }
+  .contact-link:hover { background: rgba(49,50,68,0.4); }
+  .cl-icon { font-size: 14px; width: 20px; text-align: center; }
+  .cl-label { color: var(--subtext0); min-width: 60px; font-size: 11px; }
+  .cl-val { color: var(--blue); font-size: 11px; }
+  .cl-arrow { color: var(--overlay0); margin-left: auto; font-size: 10px; }
+ 
+  /* ─── MINI STATUS / STATS window ─── */
+  .win-status { grid-column: 1; grid-row: 3; }
+ 
+  /* Blinking cursor */
+  .cursor {
+    display: inline-block;
+    width: 7px; height: 13px;
+    background: var(--text);
+    vertical-align: middle;
+    animation: blink 1.1s step-end infinite;
+    border-radius: 1px;
+    margin-left: 2px;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+ 
+  /* Responsive */
+  @media (max-width: 900px) {
+    .desktop {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .win-neofetch { grid-column: 1; grid-row: 1; }
+    .win-about { grid-column: 2; grid-row: 1; }
+    .win-skills { grid-column: 1 / 3; grid-row: 2; }
+    .win-projects { grid-column: 1; grid-row: 3; }
+    .win-projects2 { grid-column: 2; grid-row: 3; }
+    .win-contact { grid-column: 1 / 3; grid-row: 4; }
+  }
+ 
+  @media (max-width: 600px) {
+    .desktop { grid-template-columns: 1fr; }
+    .win-about, .win-neofetch, .win-skills, .win-projects, .win-projects2, .win-contact {
+      grid-column: 1 !important; grid-row: auto !important;
+    }
+    .skills-grid { grid-template-columns: 1fr; }
+    .about-name { font-size: 24px; }
+  }
+ 
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface1); border-radius: 2px; }
+ 
+  /* Selection */
+  ::selection { background: rgba(137,180,250,0.2); color: var(--text); }
+</style>
+</head>
+<body>
+ 
+<div class="wallpaper"></div>
+ 
+<!-- TOP BAR -->
+<div class="bar">
+  <div class="bar-left">
+    <div class="launcher">󰣇 apps</div>
+    <div class="workspaces">
+      <div class="ws active">1</div>
+      <div class="ws">2</div>
+      <div class="ws">3</div>
+      <div class="ws">4</div>
+      <div class="ws">5</div>
+    </div>
+  </div>
+  <div class="bar-center">
+    <span class="win-title"><span>kitty</span> — ~/.config/portfolio</span>
+  </div>
+  <div class="bar-right">
+    <div class="bar-pill"><span class="dot dot-green"></span>nvim</div>
+    <div class="bar-pill"><span class="dot dot-blue"></span>6.13.0-arch1</div>
+    <div class="bar-pill"><span class="dot dot-yellow"></span>28%</div>
+    <span class="bar-clock" id="clock">00:00</span>
+  </div>
+</div>
+ 
+<!-- DESKTOP / TILING LAYOUT -->
+<div class="desktop">
+ 
+  <!-- WINDOW 1: neofetch -->
+  <div class="window win-neofetch focused">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">kitty</span> — neofetch</span>
+    </div>
+    <div class="win-body terminal-pad">
+      <div class="neofetch">
+        <pre class="nf-art">         .;
+        .;Wk;
+      .:;WMMMXx
+    .:WMMMMMMMM:
+   .xMMMMMMMMMM0.
+  :WMMMMMMMMMMMM;
+ 'NMMMMMMMMMMMMMN
+ xMMMMMMMMMMMMMMMd
+ 0MMMMMMMMMMMMMMMo
+  kMMMMMMMMMMMMMM.
+   oMMMMMMMMMMMMk
+    .lWMMMMMMMMW:
+       ;OMMMMWl.
+         .:c;.</pre>
+        <div class="nf-info">
+          <div class="nf-row"><span class="nf-key">user</span><span class="nf-sep">~</span><span class="nf-val">dev@archlinux</span></div>
+          <div class="nf-row"><span class="nf-key">os</span><span class="nf-sep">~</span><span class="nf-val">Arch Linux x86_64</span></div>
+          <div class="nf-row"><span class="nf-key">wm</span><span class="nf-sep">~</span><span class="nf-val">Hyprland</span></div>
+          <div class="nf-row"><span class="nf-key">shell</span><span class="nf-sep">~</span><span class="nf-val">zsh 5.9</span></div>
+          <div class="nf-row"><span class="nf-key">terminal</span><span class="nf-sep">~</span><span class="nf-val">kitty</span></div>
+          <div class="nf-row"><span class="nf-key">editor</span><span class="nf-sep">~</span><span class="nf-val">neovim 0.10.3</span></div>
+          <div class="nf-row"><span class="nf-key">theme</span><span class="nf-sep">~</span><span class="nf-val">Catppuccin Mocha</span></div>
+          <div class="nf-row"><span class="nf-key">font</span><span class="nf-sep">~</span><span class="nf-val">JetBrainsMono NF</span></div>
+          <div class="nf-row"><span class="nf-key">uptime</span><span class="nf-sep">~</span><span class="nf-val" id="uptime">3h 27m</span></div>
+          <div class="nf-row"><span class="nf-key">packages</span><span class="nf-sep">~</span><span class="nf-val">1247 (pacman)</span></div>
+          <div class="nf-colors">
+            <div class="nf-color-swatch" style="background:#45475a" title="surface1"></div>
+            <div class="nf-color-swatch" style="background:#f38ba8" title="red"></div>
+            <div class="nf-color-swatch" style="background:#a6e3a1" title="green"></div>
+            <div class="nf-color-swatch" style="background:#f9e2af" title="yellow"></div>
+            <div class="nf-color-swatch" style="background:#89b4fa" title="blue"></div>
+            <div class="nf-color-swatch" style="background:#cba6f7" title="mauve"></div>
+            <div class="nf-color-swatch" style="background:#94e2d5" title="teal"></div>
+            <div class="nf-color-swatch" style="background:#cdd6f4" title="text"></div>
+          </div>
+        </div>
+      </div>
+ 
+      <div style="margin-top: 18px; border-top: 1px solid rgba(69,71,90,0.4); padding-top: 14px;">
+        <div class="prompt-line">
+          <span class="p-user">dev</span>
+          <span class="p-at">@</span>
+          <span class="p-host">arch</span>
+          <span style="color:var(--overlay1)">:</span>
+          <span class="p-path">~/repos</span>
+          <span class="p-git">git:(main)</span>
+          <span class="p-arrow">❯</span>
+          <span style="color:var(--text); font-size:12px">ls -la</span>
+          <div class="cursor"></div>
+        </div>
+        <div style="font-size:11px; color:var(--subtext0); line-height:2;">
+          <div><span style="color:var(--blue)">drwxr-xr-x</span>  portfolio-site/</div>
+          <div><span style="color:var(--blue)">drwxr-xr-x</span>  rustweaver/</div>
+          <div><span style="color:var(--blue)">drwxr-xr-x</span>  nixdots/</div>
+          <div><span style="color:var(--green)">-rwxr-xr-x</span>  devtool</div>
+          <div><span style="color:var(--text)">-rw-r--r--</span>  README.md</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- WINDOW 2: About -->
+  <div class="window win-about">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">nvim</span> — about.md</span>
+    </div>
+    <div class="about-inner">
+      <div class="prompt-line" style="margin-bottom:14px">
+        <span class="p-user">dev</span>
+        <span class="p-at">@</span>
+        <span class="p-host">arch</span>
+        <span style="color:var(--overlay1)">:</span>
+        <span class="p-path">~/portfolio</span>
+        <span class="p-arrow">❯</span>
+        <span style="color:var(--text); font-size:12px;">cat about.md</span>
+      </div>
+      <div class="about-name">
+        <span class="hi"># Hello, World 👋</span>
+        Alex Rivera
+        <span class="role">// Full-Stack Engineer & Open Source Enthusiast</span>
+      </div>
+      <p class="about-desc">
+        I build things for the web and the terminal. Deeply passionate about
+        developer tooling, systems programming, and making software that
+        feels <em style="color:var(--mauve)">good</em> to use. Linux since 2017.
+        Hyprland user since it was just a GitHub repo with 200 stars.
+        <br><br>
+        Currently working on distributed systems, contributing to OSS,
+        and ricing my desktop for the 47th time this year.
+      </p>
+      <div class="about-tags" style="margin-top:14px;">
+        <span class="tag active">Rust</span>
+        <span class="tag active">TypeScript</span>
+        <span class="tag">Go</span>
+        <span class="tag">Python</span>
+        <span class="tag">NixOS</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Neovim</span>
+        <span class="tag">Docker</span>
+        <span class="tag">Kubernetes</span>
+        <span class="tag">Distributed Systems</span>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- WINDOW 3: Skills / btop-style -->
+  <div class="window win-skills">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">btop</span> — skills.conf</span>
+    </div>
+    <div class="win-body">
+      <div class="skills-grid">
+        <div>
+          <div class="skill-group-label">// languages</div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Rust</span><span class="skill-pct">90%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:90%;background:var(--peach)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">TypeScript</span><span class="skill-pct">88%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:88%;background:var(--blue)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Go</span><span class="skill-pct">75%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%;background:var(--teal)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Python</span><span class="skill-pct">82%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:82%;background:var(--green)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Lua / NixLang</span><span class="skill-pct">65%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:65%;background:var(--mauve)"></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-label">// infra & tools</div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Linux / Shell</span><span class="skill-pct">95%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:95%;background:var(--yellow)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Docker / K8s</span><span class="skill-pct">80%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%;background:var(--sapphire)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">PostgreSQL</span><span class="skill-pct">78%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%;background:var(--blue)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">Nix / NixOS</span><span class="skill-pct">70%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%;background:var(--lavender)"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span class="skill-name">CI/CD (GHA)</span><span class="skill-pct">85%</span></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%;background:var(--green)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- WINDOW 4: Projects A -->
+  <div class="window win-projects">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">ranger</span> — ~/projects</span>
+    </div>
+    <div class="win-body">
+      <div class="prompt-line">
+        <span class="p-path">~/projects</span>
+        <span class="p-git">git:(main)</span>
+        <span class="p-arrow">❯</span>
+        <span style="color:var(--text); font-size:11px">ls --featured</span>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">📦</div>
+        <div>
+          <div class="proj-name">rustweaver</div>
+          <div class="proj-desc">A zero-cost async task orchestrator for distributed systems. Processes 2M+ events/sec.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-rust">rust</span>
+            <span class="proj-tag t-go">tokio</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">🔮</div>
+        <div>
+          <div class="proj-name">nixdots</div>
+          <div class="proj-desc">My reproducible NixOS config. Full Hyprland rice with home-manager. 400+ stars on GitHub.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-nix">nix</span>
+            <span class="proj-tag t-lua">lua</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">⚡</div>
+        <div>
+          <div class="proj-name">devtool</div>
+          <div class="proj-desc">CLI swiss-army knife for backend devs. Git, Docker, Kubernetes — unified TUI interface.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-rust">rust</span>
+            <span class="proj-tag t-ts">ratatui</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- WINDOW 5: Projects B -->
+  <div class="window win-projects2">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">ranger</span> — ~/projects (2)</span>
+    </div>
+    <div class="win-body">
+      <div class="prompt-line">
+        <span class="p-path">~/projects</span>
+        <span class="p-arrow">❯</span>
+        <span style="color:var(--text); font-size:11px">ls --oss</span>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">🌐</div>
+        <div>
+          <div class="proj-name">edgerouter</div>
+          <div class="proj-desc">High-performance HTTP reverse proxy with live config reload and a real-time dashboard.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-go">go</span>
+            <span class="proj-tag t-ts">typescript</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">🧬</div>
+        <div>
+          <div class="proj-name">sqlens</div>
+          <div class="proj-desc">Neovim plugin for inline SQL schema exploration and query previewing via LSP protocol.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-lua">lua</span>
+            <span class="proj-tag t-rust">rust</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-entry">
+        <div class="proj-icon">🤖</div>
+        <div>
+          <div class="proj-name">patchwork</div>
+          <div class="proj-desc">Automated code review bot with contextual diff analysis. Integrates with GitHub Actions.</div>
+          <div class="proj-tech">
+            <span class="proj-tag t-py">python</span>
+            <span class="proj-tag t-ts">typescript</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- WINDOW 6: Contact -->
+  <div class="window win-contact">
+    <div class="win-bar">
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+      <span class="win-label"><span class="accent">kitty</span> — contact.sh</span>
+    </div>
+    <div class="win-body">
+      <div class="prompt-line">
+        <span class="p-user">dev</span><span class="p-at">@</span><span class="p-host">arch</span>
+        <span style="color:var(--overlay1)">:</span>
+        <span class="p-path">~</span>
+        <span class="p-arrow">❯</span>
+        <span style="color:var(--text); font-size:11px">./contact.sh</span>
+      </div>
+ 
+      <div class="contact-link">
+        <span class="cl-icon">📧</span>
+        <span class="cl-label">email</span>
+        <span class="cl-val">alex@alexrivera.dev</span>
+        <span class="cl-arrow">↗</span>
+      </div>
+      <div class="contact-link">
+        <span class="cl-icon">🐙</span>
+        <span class="cl-label">github</span>
+        <span class="cl-val">github.com/alexrivera</span>
+        <span class="cl-arrow">↗</span>
+      </div>
+      <div class="contact-link">
+        <span class="cl-icon">🐦</span>
+        <span class="cl-label">twitter</span>
+        <span class="cl-val">@alexrivera_dev</span>
+        <span class="cl-arrow">↗</span>
+      </div>
+      <div class="contact-link">
+        <span class="cl-icon">💼</span>
+        <span class="cl-label">linkedin</span>
+        <span class="cl-val">in/alexrivera-dev</span>
+        <span class="cl-arrow">↗</span>
+      </div>
+      <div class="contact-link">
+        <span class="cl-icon">📝</span>
+        <span class="cl-label">blog</span>
+        <span class="cl-val">alexrivera.dev/blog</span>
+        <span class="cl-arrow">↗</span>
+      </div>
+ 
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(69,71,90,0.35);">
+        <div style="font-size:11px; color:var(--subtext0); line-height:1.8;">
+          <span style="color:var(--green)">$</span> status: <span style="color:var(--green)">open to work</span><br>
+          <span style="color:var(--green)">$</span> location: <span style="color:var(--text)">Remote / Berlin</span><br>
+          <span style="color:var(--green)">$</span> response_time: <span style="color:var(--yellow)">&lt; 24h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+</div>
+ 
+<script>
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+ 
+  // Animate skill bars on load
+  const bars = document.querySelectorAll('.skill-bar-fill');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animation = 'grow 1.2s ease both';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  bars.forEach(b => obs.observe(b));
+ 
+  // Workspace switching
+  document.querySelectorAll('.ws').forEach((ws, i) => {
+    ws.addEventListener('click', () => {
+      document.querySelectorAll('.ws').forEach(w => w.classList.remove('active'));
+      ws.classList.add('active');
+    });
+  });
+ 
+  // Focus window on click
+  document.querySelectorAll('.window').forEach(win => {
+    win.addEventListener('click', () => {
+      document.querySelectorAll('.window').forEach(w => w.classList.remove('focused'));
+      win.classList.add('focused');
+      const label = win.querySelector('.win-label');
+      if (label) {
+        const title = win.querySelector('.win-label').innerHTML;
+        document.querySelector('.win-title').innerHTML = title.replace(/<[^>]+>/g, m => m);
+      }
+    });
+  });
+</script>
+</body>
+</html>
